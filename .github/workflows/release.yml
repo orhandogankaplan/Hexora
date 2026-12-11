@@ -1,0 +1,77 @@
+name: Build Windows release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-extra.txt pyinstaller
+
+      - name: Test
+        run: python -m unittest discover -s tests -v
+
+      - name: Icon
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python Hexora.pyw --write-icon build/Hexora.ico
+
+      - name: Build exe
+        run: >
+          pyinstaller --noconfirm --clean --windowed --onedir --name Hexora
+          --icon build/Hexora.ico
+          --add-data "hexora/web;hexora/web" --collect-all vosk --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime --collect-data _sounddevice_data --collect-data _soundfile_data --collect-submodules winrt --hidden-import pycaw.pycaw
+          Hexora.pyw
+
+      - name: Check the built exe starts (and take README pictures with it)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\Hexora\Hexora.exe" -ArgumentList "--screenshots", "$PWD\shots" -PassThru -Wait
+          Get-ChildItem shots
+          if ((Get-ChildItem shots -Filter *.png).Count -lt 11) { throw "Hexora.exe did not start properly" }
+
+      - name: Installer (Hexora-Kurulum.exe)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $tag = if ("${{ github.event.release.tag_name }}") { "${{ github.event.release.tag_name }}" } else { "v0.0.0" }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$($tag.TrimStart('v'))" installer\Hexora.iss
+          if (!(Test-Path dist\Hexora-Kurulum.exe)) { throw "installer was not built" }
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event.release.tag_name }}") { "${{ github.event.release.tag_name }}" } else { "dev" }
+          Compress-Archive -Path dist\Hexora -DestinationPath "Hexora-$tag-windows.zip"
+          echo "TAG=$tag" >> $env:GITHUB_ENV
+
+      - name: Upload to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$env:TAG" dist/Hexora-Kurulum.exe "Hexora-$env:TAG-windows.zip" shots/home-dark.png shots/home-light.png shots/can-dark.png shots/custom-dark.png shots/stats-dark.png shots/phone-dark.png shots/voice-dark.png shots/settings-light.png shots/smart-dark.png shots/home-en.png shots/overlay.png --clobber
+
+      - name: Keep the build (manual runs)
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hexora-windows
+          path: |
+            Hexora-dev-windows.zip
+            dist/Hexora-Kurulum.exe
+            shots/*.png

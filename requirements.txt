@@ -1,0 +1,15 @@
+PySide6-Essentials>=6.6
+numpy>=1.24
+sounddevice>=0.4.6
+soundfile>=0.12
+vosk>=0.3.45
+edge-tts>=6.1
+segno>=1.6
+cryptography>=42
+psutil>=5.9
+pycaw>=20240316; sys_platform == "win32"
+comtypes>=1.2; sys_platform == "win32"
+winrt-runtime>=2.0; sys_platform == "win32"
+winrt-Windows.Foundation>=2.0; sys_platform == "win32"
+winrt-Windows.Media.Control>=2.0; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=2.0; sys_platform == "win32"

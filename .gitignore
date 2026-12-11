@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Builds
+build/
+dist/
+*.spec
+
+# Personal data must never be committed. Hexora keeps it in %APPDATA%\Hexora,
+# but these lines are a safety net in case a copy ends up in this folder.
+*.db
+*.db-wal
+*.db-shm
+settings.json
+error.log
+models/
+voice-cache/
+*.pem
+.env
+
+shots/
+docindex.json
+*.wav

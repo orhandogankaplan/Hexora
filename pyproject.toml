@@ -1,0 +1,9 @@
+[project]
+name = "hexora"
+version = "3.0.0"
+description = "A Turkish voice assistant for Windows that understands you offline, with your phone as a remote."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.gui-scripts]
+hexora = "hexora.app:main"

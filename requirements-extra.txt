@@ -1,0 +1,7 @@
+# Optional. Hexora works without these; install.bat tries them and carries on if they don't fit your Python.
+# Better recognition ("Daha iyi" / "En iyi" in Ses ve dinleme)
+faster-whisper>=1.0
+# Turning Wi-Fi and Bluetooth on and off directly (otherwise Hexora opens the settings page)
+winrt-Windows.Devices.Radios>=2.0; sys_platform == "win32"
+# Reading PDF files for “Belgelerim” (Word, Excel and PowerPoint need nothing extra)
+pypdf>=4.0
