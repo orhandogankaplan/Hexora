@@ -238,6 +238,12 @@ class PhoneServer:
             def _raw(self, limit: int) -> bytes:
                 n = int(self.headers.get("Content-Length") or 0)
                 if n > limit:
+                    # Read (and drop) a body that is only somewhat too long, so the phone gets a clean
+                    # "too long" answer; on Windows an unread body makes the connection break instead.
+                    if n <= limit * 4:
+                        while n > 0:
+                            n -= len(self.rfile.read(min(n, 65536)) or b"\0" * n)
+                    self.close_connection = True
                     raise ValueError("too big")
                 return self.rfile.read(n) if n else b""
 
